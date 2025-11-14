@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MechEngAI - Mechanical Engineering Chatbot</title>
+    <!-- 1. Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 2. Load Marked.js to render Markdown responses -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        /* Custom scrollbar for a cleaner look */
+        #chat-window::-webkit-scrollbar {
+            width: 6px;
+        }
+        #chat-window::-webkit-scrollbar-track {
+            background: #2d3748; /* gray-800 */
+        }
+        #chat-window::-webkit-scrollbar-thumb {
+            background: #4a5568; /* gray-600 */
+            border-radius: 3px;
+        }
+        /* Style for bot messages rendered from Markdown */
+        .bot-message p {
+            margin-bottom: 0.75rem; /* 12px */
+        }
+        .bot-message ul, .bot-message ol {
+            margin-left: 1.25rem; /* 20px */
+            margin-bottom: 0.75rem;
+            list-style: revert;
+        }
+        .bot-message li {
+            margin-bottom: 0.25rem;
+        }
+        .bot-message code {
+            background-color: #1a202c; /* gray-900 */
+            padding: 0.1rem 0.25rem;
+            border-radius: 0.25rem;
+            font-family: monospace;
+        }
+        .bot-message pre {
+            background-color: #1a202c; /* gray-900 */
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            overflow-x: auto;
+            margin-bottom: 0.75rem;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white flex flex-col h-screen font-sans">
+    <!-- Header -->
+    <header class="bg-gray-800 shadow-md p-4">
+        <h1 class="text-2xl font-bold text-center text-blue-400">MechEngAI</h1>
+        <p class="text-center text-sm text-gray-400">Your Comprehensive Mechanical Engineering AI Assistant</p>
+    </header>
+
+    <!-- Chat Window -->
+    <main id="chat-window" class="flex-grow p-6 overflow-y-auto space-y-4">
+        <!-- Chat messages will be appended here -->
+        <div class="bot-message bg-gray-700 p-4 rounded-lg rounded-bl-none max-w-xl">
+            <p><strong>Hello! I'm MechEngAI.</strong> Ask me anything about mechanical engineering:</p>
+            <ul>
+                <li>Core concepts (thermodynamics, fluid mechanics, materials, statics, dynamics)</li>
+                <li>Manufacturing & production processes (machining, casting, forging, welding)</li>
+                <li>Treatment processes (heat treatment, surface finishing)</li>
+                <li>Simulation & design software (CAD, CAE, CFD, FEA tools)</li>
+                <li>Automated maintenance & predictive analytics</li>
+                <li>Autonomous robots in industry</li>
+                <li>Additive manufacturing & 3D printing</li>
+            </ul>
+        </div>
+    </main>
+
+    <!-- Input Form -->
+    <form id="input-form" class="bg-gray-800 p-4 shadow-inner">
+        <div class="flex rounded-lg shadow">
+            <input type="text" id="message-input" class="flex-grow p-3 bg-gray-700 border-none rounded-l-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Ask about Manufacturing, CAD/CAE, Robotics, Heat Treatment...">
+            <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-r-lg font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500">
+                Send
+            </button>
+        </div>
+    </form>
+
+    <script>
+        /* --- 1. DOM ELEMENTS --- */
+        const chatWindow = document.getElementById('chat-window');
+        const inputForm = document.getElementById('input-form');
+        const messageInput = document.getElementById('message-input');
+
+        /* --- 2. EVENT LISTENERS --- */
+        inputForm.addEventListener('submit', handleSend);
+
+        function handleSend(e) {
+            e.preventDefault();
+            const prompt = messageInput.value.trim();
+            if (!prompt) return;
+
+            // Add user message to chat
+            addMessageToChat('user', prompt);
+
+            // Clear input
+            messageInput.value = '';
+
+            // Get and display the bot's response
+            setTimeout(() => {
+                const responseText = getEnhancedBotResponse(prompt);
+                const htmlContent = marked.parse(responseText);
+                addMessageToChat('bot', htmlContent);
+            }, 500);
+        }
+
+        /* --- 3. CHAT FUNCTIONS --- */
+        function addMessageToChat(role, htmlContent) {
+            const messageDiv = document.createElement('div');
+            const messageClasses = role === 'user' 
+                ? 'user-message bg-blue-600 p-4 rounded-lg rounded-br-none max-w-xl self-end'
+                : 'bot-message bg-gray-700 p-4 rounded-lg rounded-bl-none max-w-xl self-start';
+            messageDiv.className = messageClasses;
+
+            if (role === 'user') {
+                const p = document.createElement('p');
+                p.textContent = htmlContent;
+                messageDiv.appendChild(p);
+            } else {
+                messageDiv.innerHTML = htmlContent;
+            }
+
+            chatWindow.appendChild(messageDiv);
+            chatWindow.scrollTop = chatWindow.scrollHeight;
+        }
+
+        /* --- 4. COMPREHENSIVE KNOWLEDGE BASE --- */
+        function getEnhancedBotResponse(prompt) {
+            const lowerPrompt = prompt.toLowerCase();
+
+            /* ========== CORE FUNDAMENTAL CONCEPTS ========== */
+            
+            // THERMODYNAMICS
+            if (lowerPrompt.includes('thermodynamics') || lowerPrompt.includes('thermal') || lowerPrompt.includes('heat transfer')) {
+                return `## **Thermodynamics & Heat Transfer**
+
+**Thermodynamics** is the science of energy transformation and the relationships between heat, work, temperature, and energy.
+
+### **Key Laws:**
+- **Zeroth Law:** If two systems are in thermal equilibrium with a third, they are in equilibrium with each other (basis for temperature measurement)
+- **First Law:** Energy conservation - ΔU = Q - W (change in internal energy equals heat added minus work done)
+- **Second Law:** Entropy always increases in isolated systems; heat flows from hot to cold naturally
+- **Third Law:** Absolute zero temperature (0 K) is unattainable; entropy approaches constant at absolute zero
+
+### **Thermodynamic Cycles:**
+- **Otto Cycle:** Gasoline engines (constant volume heat addition)
+- **Diesel Cycle:** Diesel engines (constant pressure heat addition)
+- **Rankine Cycle:** Steam power plants and thermal power generation
+- **Brayton Cycle:** Gas turbines and jet engines
+- **Carnot Cycle:** Theoretical maximum efficiency cycle
+- **Refrigeration Cycles:** Vapor-compression and absorption systems
+
+### **Heat Transfer Modes:**
+1. **Conduction:** Heat transfer through solid materials (Fourier's Law: q = -kA(dT/dx))
+2. **Convection:** Heat transfer through fluid motion (forced or natural convection)
+3. **Radiation:** Heat transfer via electromagnetic waves (Stefan-Boltzmann Law: q = σεAT⁴)
+
+### **Applications:**
+- HVAC systems design
+- Engine performance optimization
+- Power plant efficiency analysis
+- Thermal insulation and building energy management
+- Heat exchanger design (shell-and-tube, plate, compact)`;
+            }
+
+            // FLUID MECHANICS
+            if (lowerPrompt.includes('fluid mechanics') || lowerPrompt.includes('fluid') || lowerPrompt.includes('hydraulic') || lowerPrompt.includes('pneumatic')) {
+                return `## **Fluid Mechanics**
+
+The study of fluids (liquids and gases) at rest and in motion, and the forces acting on them.
+
+### **Fundamental Principles:**
+- **Continuity Equation:** Mass conservation in fluid flow (A₁V₁ = A₂V₂ for incompressible flow)
+- **Bernoulli's Equation:** P + ½ρV² + ρgh = constant (energy conservation in ideal fluid flow)
+- **Navier-Stokes Equations:** Governing equations for viscous fluid flow
+- **Reynolds Number (Re):** Dimensionless number indicating laminar vs turbulent flow (Re = ρVL/μ)
+
+### **Key Concepts:**
+- **Viscosity:** Resistance to flow (dynamic viscosity μ, kinematic viscosity ν)
+- **Pressure:** Force per unit area in fluids (Pascal's principle for static fluids)
+- **Boundary Layer:** Thin layer where viscous effects are significant
+- **Turbulence:** Chaotic fluid motion with eddies and vortices
+- **Cavitation:** Formation and collapse of vapor bubbles in liquid flow
+
+### **Flow Types:**
+- **Laminar Flow:** Smooth, orderly flow (low Reynolds number)
+- **Turbulent Flow:** Chaotic, mixing flow (high Reynolds number)
+- **Compressible Flow:** Density changes significant (gases at high speeds)
+- **Incompressible Flow:** Constant density (liquids, low-speed gases)
+
+### **Applications:**
+- **Pipe Flow Analysis:** Pressure drop calculations, pump selection
+- **Aerodynamics:** Aircraft wing design, drag reduction, lift generation
+- **Hydrodynamics:** Ship hull design, submarine propulsion
+- **Hydraulic Systems:** Excavators, brakes, power transmission
+- **Pneumatic Systems:** Compressed air tools, actuators, conveying`;
+            }
+
+            // STRENGTH OF MATERIALS
+            if (lowerPrompt.includes('strength of materials') || lowerPrompt.includes('mechanics of materials') || lowerPrompt.includes('stress') || lowerPrompt.includes('strain')) {
+                return `## **Strength of Materials (Mechanics of Materials)**
+
+Study of behavior of solid materials under various loading conditions to ensure safe and efficient design.
+
+### **Fundamental Concepts:**
+- **Stress (σ):** Force per unit area (σ = F/A) - Normal stress, shear stress (τ)
+- **Strain (ε):** Deformation per unit length (ε = ΔL/L) - Dimensionless
+- **Hooke's Law:** σ = Eε (linear elastic behavior) where E is Young's modulus
+- **Poisson's Ratio (ν):** Ratio of lateral to axial strain
+- **Factor of Safety (FOS):** Ratio of ultimate strength to working stress
+
+### **Types of Loading:**
+1. **Tension:** Pulling force causing elongation
+2. **Compression:** Pushing force causing shortening
+3. **Shear:** Forces acting parallel to surface
+4. **Torsion:** Twisting moment on shafts (τ = Tr/J)
+5. **Bending:** Moment causing curvature in beams (σ = My/I)
+6. **Combined Loading:** Multiple load types acting simultaneously
+
+### **Beam Analysis:**
+- **Shear Force & Bending Moment Diagrams:** Visualizing internal forces
+- **Deflection:** Beam bending under load (using moment-area method, integration)
+- **Beam Types:** Simply supported, cantilever, fixed, continuous
+
+### **Material Properties:**
+- **Elastic Modulus (E):** Stiffness of material
+- **Yield Strength:** Stress at which permanent deformation begins
+- **Ultimate Tensile Strength:** Maximum stress before failure
+- **Ductility:** Ability to deform plastically before fracture
+- **Toughness:** Energy absorption capacity before failure
+- **Hardness:** Resistance to indentation or scratching
+
+### **Failure Theories:**
+- **Maximum Normal Stress Theory:** For brittle materials
+- **Maximum Shear Stress Theory (Tresca):** For ductile materials
+- **Distortion Energy Theory (von Mises):** Most accurate for ductile materials
+- **Fatigue Failure:** Failure under cyclic loading (S-N curves)`;
+            }
+
+            // STATICS
+            if (lowerPrompt.includes('statics') || lowerPrompt.includes('equilibrium') || lowerPrompt.includes('free body diagram')) {
+                return `## **Engineering Statics**
+
+The study of bodies at rest or moving with constant velocity under the action of forces (equilibrium conditions).
+
+### **Fundamental Principles:**
+- **Equilibrium Conditions:**
+  - ΣF = 0 (sum of forces equals zero)
+  - ΣM = 0 (sum of moments equals zero)
+- **Newton's Laws:** Foundation of statics (especially first law: object at rest stays at rest)
+- **Free Body Diagram (FBD):** Essential tool showing all forces acting on isolated body
+
+### **Forces and Moments:**
+- **Force:** Push or pull with magnitude and direction (vector quantity)
+- **Moment (Torque):** Rotational effect of force (M = F × d)
+- **Couple:** Two equal and opposite forces creating pure rotation
+- **Resultant Force:** Single force equivalent to multiple forces
+
+### **Support Reactions:**
+- **Pin/Hinge Support:** Two reaction forces (Rx, Ry)
+- **Roller Support:** One reaction force perpendicular to surface
+- **Fixed Support:** Three reactions (Rx, Ry, M)
+- **Cable/Link:** Single tension force along member
+
+### **Applications:**
+- **Truss Analysis:** Method of joints, method of sections
+- **Frame and Machine Analysis:** Multiple rigid bodies connected
+- **Friction Problems:** Static and kinetic friction
+- **Center of Gravity & Centroid:** Locating balance points
+- **Structural Stability:** Ensuring buildings and bridges remain stable`;
+            }
+
+            // DYNAMICS
+            if (lowerPrompt.includes('dynamics') || lowerPrompt.includes('kinematics') || lowerPrompt.includes('kinetics') || lowerPrompt.includes('vibration')) {
+                return `## **Engineering Dynamics**
+
+The study of bodies in motion and the forces that cause motion.
+
+### **Two Main Branches:**
+
+#### **1. Kinematics** (Geometry of Motion)
+- **Linear Motion:** Position, velocity, acceleration (v = ds/dt, a = dv/dt)
+- **Rotational Motion:** Angular position θ, angular velocity ω, angular acceleration α
+- **Projectile Motion:** Trajectory analysis under gravity
+- **Relative Motion:** Motion observed from different reference frames
+- **Mechanisms:** Linkages, cams, gears
+
+#### **2. Kinetics** (Forces Causing Motion)
+- **Newton's Second Law:** F = ma (ΣF = ma for linear, ΣM = Iα for rotational)
+- **Work-Energy Principle:** W = ΔKE (work equals change in kinetic energy)
+- **Impulse-Momentum:** FΔt = Δ(mv) for linear, MΔt = Δ(Iω) for angular
+- **Power:** Rate of doing work (P = F·v)
+
+### **Mechanical Vibrations:**
+- **Free Vibration:** Natural oscillation without external force
+- **Forced Vibration:** Oscillation due to external periodic force
+- **Damped Vibration:** Energy dissipation reduces amplitude
+- **Resonance:** Large amplitude when forcing frequency matches natural frequency
+- **Single DOF Systems:** Mass-spring-damper models
+- **Multi-DOF Systems:** Complex systems with multiple vibration modes
+
+### **Machinery Dynamics:**
+- **Balancing:** Static and dynamic bal
